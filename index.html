@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Jogo da Forca Medieval - Monarquias Nacionais</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=MedievalSharp&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Cinzel', serif;
+      background:
+        radial-gradient(circle at top, rgba(255, 220, 130, 0.25), transparent 35%),
+        linear-gradient(135deg, #2b1608, #5a3214, #1d1008);
+      color: #2b1608;
+      padding: 10px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      background: #ead3a0;
+      border: 8px solid #5b3315;
+      border-radius: 20px;
+      box-shadow: 0 0 35px rgba(0,0,0,0.7);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 3px dashed rgba(91, 51, 21, 0.45);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    header {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'MedievalSharp', cursive;
+      font-size: 2rem;
+      color: #5b1e0b;
+      margin: 0;
+      text-shadow: 2px 2px #f8e8b8;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: #4b2a13;
+      font-weight: bold;
+    }
+
+    .game-area {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 245, 210, 0.84);
+      border: 4px solid #7b4a1e;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: inset 0 0 15px rgba(91, 51, 21, 0.25);
+    }
+
+    .label {
+      font-weight: 900;
+      color: #7b1f0e;
+      margin-bottom: 6px;
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .question-box {
+      margin-bottom: 14px;
+    }
+
+    #question {
+      font-size: 1.45rem;
+      line-height: 1.45;
+      background: #f8e8b8;
+      border-left: 10px solid #8b0000;
+      padding: 18px;
+      border-radius: 14px;
+      min-height: 95px;
+      font-weight: 900;
+      text-align: center;
+      color: #4b1409;
+      box-shadow: inset 0 0 12px rgba(91, 51, 21, 0.25);
+    }
+
+    .middle-area {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .hangman-card,
+    .word-card {
+      background: rgba(248, 232, 184, 0.9);
+      border: 3px solid #7b4a1e;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hangman-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+      background: linear-gradient(#f7e3ad, #d8aa63);
+      border: 3px solid #5b3315;
+      border-radius: 16px;
+    }
+
+    svg {
+      max-width: 290px;
+      width: 100%;
+      height: 290px;
+    }
+
+    .gallows {
+      stroke: #3b1f0f;
+      stroke-width: 7;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .person {
+      stroke: #8b0000;
+      stroke-width: 5;
+      stroke-linecap: round;
+      fill: none;
+      display: none;
+    }
+
+    .word {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+      min-height: 90px;
+    }
+
+    .letter-space {
+      width: 34px;
+      height: 44px;
+      border-bottom: 4px solid #3b1f0f;
+      text-align: center;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #4b1409;
+      text-transform: uppercase;
+    }
+
+    .letter-space.space {
+      border-bottom: none;
+      width: 18px;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .status div {
+      background: #5b3315;
+      color: #ffe8ad;
+      padding: 9px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.92rem;
+    }
+
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .keyboard button {
+      width: 38px;
+      height: 38px;
+      border: 2px solid #5b3315;
+      background: #8b5a2b;
+      color: #fff0c7;
+      font-weight: 900;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      transition: 0.2s;
+    }
+
+    .keyboard button:hover {
+      background: #5b1e0b;
+      transform: scale(1.05);
+    }
+
+    .keyboard button:disabled {
+      background: #b9a078;
+      color: #6b5638;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #7b1f0e;
+      min-height: 30px;
+      margin-top: 10px;
+    }
+
+    .answer-reveal {
+      text-align: center;
+      margin-top: 6px;
+      font-weight: 900;
+      color: #4b1409;
+      font-size: 1rem;
+      min-height: 24px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .controls button {
+      border: none;
+      background: linear-gradient(#8b0000, #4a0903);
+      color: #fff3c4;
+      padding: 10px 15px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      box-shadow: 0 4px 0 #2b0502;
+    }
+
+    .controls button:hover {
+      filter: brightness(1.15);
+    }
+
+    .rules {
+      margin-top: 12px;
+      background: rgba(255, 245, 210, 0.82);
+      border: 4px solid #7b4a1e;
+      border-radius: 16px;
+      padding: 10px 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rules h2 {
+      margin: 0 0 6px;
+      color: #7b1f0e;
+      font-family: 'MedievalSharp', cursive;
+      font-size: 1.35rem;
+    }
+
+    .rules ul {
+      line-height: 1.3;
+      margin-top: 0;
+      margin-bottom: 0;
+      padding-left: 22px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 900px) {
+      .middle-area {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 1.75rem;
+      }
+
+      #question {
+        font-size: 1.15rem;
+        min-height: auto;
+      }
+
+      .hangman-box {
+        min-height: 230px;
+      }
+
+      svg {
+        max-width: 230px;
+        height: 230px;
+      }
+
+      .letter-space {
+        width: 27px;
+        height: 35px;
+        font-size: 1.25rem;
+      }
+
+      .keyboard button {
+        width: 33px;
+        height: 33px;
+      }
+
+      .status {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>⚔️ Jogo da Forca Medieval ⚔️</h1>
+      <p class="subtitle">Tema: Formação das Monarquias Nacionais</p>
+    </header>
+
+    <main class="game-area">
+
+      <div class="question-box">
+        <span class="label">Pergunta da rodada:</span>
+        <div id="question"></div>
+      </div>
+
+      <section class="middle-area">
+
+        <div class="hangman-card">
+          <span class="label">Forca medieval:</span>
+
+          <div class="hangman-box">
+            <svg viewBox="0 0 250 250">
+              <line class="gallows" x1="35" y1="230" x2="200" y2="230" />
+              <line class="gallows" x1="70" y1="230" x2="70" y2="25" />
+              <line class="gallows" x1="70" y1="25" x2="165" y2="25" />
+              <line class="gallows" x1="165" y1="25" x2="165" y2="55" />
+
+              <circle id="part1" class="person" cx="165" cy="75" r="20" />
+              <line id="part2" class="person" x1="165" y1="95" x2="165" y2="155" />
+              <line id="part3" class="person" x1="165" y1="115" x2="135" y2="140" />
+              <line id="part4" class="person" x1="165" y1="115" x2="195" y2="140" />
+              <line id="part5" class="person" x1="165" y1="155" x2="140" y2="195" />
+              <line id="part6" class="person" x1="165" y1="155" x2="190" y2="195" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="word-card">
+          <span class="label">Palavra a ser montada:</span>
+          <div id="word" class="word"></div>
+
+          <div class="status">
+            <div>Rodada: <span id="round">1</span>/15</div>
+            <div>Erros: <span id="errors">0</span>/6</div>
+            <div>Pontos: <span id="score">0</span></div>
+          </div>
+
+          <div class="keyboard" id="keyboard"></div>
+
+          <div class="message" id="message"></div>
+          <div class="answer-reveal" id="answerReveal"></div>
+
+          <div class="controls">
+            <button onclick="nextQuestion()">Próxima Pergunta</button>
+            <button onclick="restartGame()">Reiniciar Jogo</button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <section class="rules">
+      <h2>📜 Regras do Jogo</h2>
+      <ul>
+        <li>Leia a pergunta e descubra a palavra secreta.</li>
+        <li>Clique nas letras para completar a resposta.</li>
+        <li>A cada erro, uma parte do boneco aparece na forca.</li>
+        <li>Se acertar a palavra, a equipe ganha 10 pontos.</li>
+        <li>Se errar 6 letras, a resposta será revelada.</li>
+        <li>Clique em “Próxima Pergunta” para continuar.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Sistema político em que o poder era centralizado na figura do rei.",
+        answer: "MONARQUIA"
+      },
+      {
+        question: "Grupo social ligado ao comércio e às manufaturas, beneficiado pela formação dos Estados nacionais.",
+        answer: "BURGUESIA"
+      },
+      {
+        question: "Doença que atingiu a Europa no século XIV e causou grande mortalidade.",
+        answer: "PESTE NEGRA"
+      },
+      {
+        question: "País considerado o primeiro Estado nacional europeu.",
+        answer: "PORTUGAL"
+      },
+      {
+        question: "Primeiro rei português, responsável pela consolidação inicial da monarquia portuguesa.",
+        answer: "AFONSO HENRIQUES"
+      },
+      {
+        question: "Processo de retomada dos territórios da Península Ibérica ocupados pelos muçulmanos.",
+        answer: "RECONQUISTA"
+      },
+      {
+        question: "Cidade conquistada pelos espanhóis em 1492, encerrando o domínio muçulmano na Península Ibérica.",
+        answer: "GRANADA"
+      },
+      {
+        question: "Rainha de Castela que, junto com Fernando de Aragão, ajudou na formação da monarquia espanhola.",
+        answer: "ISABEL"
+      },
+      {
+        question: "Rei de Aragão que se casou com Isabel de Castela.",
+        answer: "FERNANDO"
+      },
+      {
+        question: "Santo venerado em Compostela e associado à luta dos cristãos contra os muçulmanos.",
+        answer: "SAO TIAGO"
+      },
+      {
+        question: "Guerra entre França e Inglaterra iniciada em 1337.",
+        answer: "GUERRA DOS CEM ANOS"
+      },
+      {
+        question: "Jovem camponesa francesa que se tornou símbolo nacional após liderar batalhas contra os ingleses.",
+        answer: "JOANA DARC"
+      },
+      {
+        question: "Guerra inglesa entre as famílias York e Lancaster.",
+        answer: "GUERRA DAS ROSAS"
+      },
+      {
+        question: "Dinastia que consolidou a monarquia inglesa após a Guerra das Rosas.",
+        answer: "TUDOR"
+      },
+      {
+        question: "Escritor inglês que produziu peças inspiradas na Guerra das Rosas.",
+        answer: "SHAKESPEARE"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let selectedWord = "";
+    let guessedLetters = [];
+    let errors = 0;
+    let score = 0;
+    let finishedRound = false;
+
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    const questionElement = document.getElementById("question");
+    const wordElement = document.getElementById("word");
+    const keyboardElement = document.getElementById("keyboard");
+    const messageElement = document.getElementById("message");
+    const answerRevealElement = document.getElementById("answerReveal");
+    const roundElement = document.getElementById("round");
+    const errorsElement = document.getElementById("errors");
+    const scoreElement = document.getElementById("score");
+
+    function startRound() {
+      selectedWord = questions[currentQuestion].answer.toUpperCase();
+      guessedLetters = [];
+      errors = 0;
+      finishedRound = false;
+
+      questionElement.textContent = questions[currentQuestion].question;
+      messageElement.textContent = "";
+      answerRevealElement.textContent = "";
+      roundElement.textContent = currentQuestion + 1;
+      errorsElement.textContent = errors;
+      scoreElement.textContent = score;
+
+      hideHangman();
+      createKeyboard();
+      updateWord();
+    }
+
+    function createKeyboard() {
+      keyboardElement.innerHTML = "";
+
+      for (let letter of alphabet) {
+        const button = document.createElement("button");
+        button.textContent = letter;
+        button.onclick = () => chooseLetter(letter, button);
+        keyboardElement.appendChild(button);
+      }
+    }
+
+    function updateWord() {
+      wordElement.innerHTML = "";
+
+      for (let char of selectedWord) {
+        const span = document.createElement("div");
+
+        if (char === " ") {
+          span.className = "letter-space space";
+          span.textContent = "";
+        } else {
+          span.className = "letter-space";
+          span.textContent = guessedLetters.includes(char) ? char : "";
+        }
+
+        wordElement.appendChild(span);
+      }
+
+      checkWin();
+    }
+
+    function chooseLetter(letter, button) {
+      if (finishedRound) return;
+
+      button.disabled = true;
+
+      if (selectedWord.includes(letter)) {
+        guessedLetters.push(letter);
+        updateWord();
+      } else {
+        errors++;
+        errorsElement.textContent = errors;
+        showHangmanPart(errors);
+
+        if (errors >= 6) {
+          loseRound();
+        }
+      }
+    }
+
+    function checkWin() {
+      const lettersOnly = selectedWord.replace(/ /g, "");
+      const won = [...lettersOnly].every(letter => guessedLetters.includes(letter));
+
+      if (won && !finishedRound) {
+        finishedRound = true;
+        score += 10;
+        scoreElement.textContent = score;
+        messageElement.textContent = "🏆 Muito bem! A palavra foi conquistada!";
+        disableKeyboard();
+      }
+    }
+
+    function loseRound() {
+      finishedRound = true;
+      messageElement.textContent = "☠️ A forca venceu esta rodada!";
+      answerRevealElement.textContent = "Resposta correta: " + selectedWord;
+      disableKeyboard();
+      revealWord();
+    }
+
+    function revealWord() {
+      wordElement.innerHTML = "";
+
+      for (let char of selectedWord) {
+        const span = document.createElement("div");
+
+        if (char === " ") {
+          span.className = "letter-space space";
+          span.textContent = "";
+        } else {
+          span.className = "letter-space";
+          span.textContent = char;
+        }
+
+        wordElement.appendChild(span);
+      }
+    }
+
+    function disableKeyboard() {
+      const buttons = keyboardElement.querySelectorAll("button");
+      buttons.forEach(button => button.disabled = true);
+    }
+
+    function showHangmanPart(partNumber) {
+      const part = document.getElementById("part" + partNumber);
+
+      if (part) {
+        part.style.display = "block";
+      }
+    }
+
+    function hideHangman() {
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById("part" + i).style.display = "none";
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        startRound();
+      } else {
+        messageElement.textContent = "👑 Fim do jogo! Pontuação final: " + score + " pontos.";
+        answerRevealElement.textContent = "Todas as perguntas foram concluídas.";
+        disableKeyboard();
+      }
+    }
+
+    function restartGame() {
+      currentQuestion = 0;
+      score = 0;
+      startRound();
+    }
+
+    startRound();
+  </script>
+</body>
+</html>
